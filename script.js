@@ -368,3 +368,10 @@ function pesanDariStatus(status) {
   if (status >= 500) return "Server sedang bermasalah, coba lagi nanti.";
   return "Terjadi kesalahan tidak terduga.";
 }
+
+// Modul 11 - Menangani Event Custom "suka" secara aman
+const wadahArtikel = document.querySelector(".daftar-artikel");
+wadahArtikel?.addEventListener("suka", (e) => {
+  const judul = e.target?.querySelector?.('[slot="judul"]')?.textContent ?? "";
+  console.log(`"${judul}" disukai: ${e.detail?.jumlah ?? 0} kali`);
+});

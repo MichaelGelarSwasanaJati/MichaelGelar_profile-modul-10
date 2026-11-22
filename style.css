@@ -898,3 +898,13 @@ kartu-artikel {
     background-color: #ef4444;
     color: white;
 }
+
+/* modul 11 */
+:root {
+  --kartu-garis: #ddd;
+}
+
+body.dark-mode {
+  --kartu-garis: #555;
+  --kartu-latar: #242424;
+}
