@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    <!-- MODUL 12: Autentikasi Client-side (login, token, logout). Bagian tambahan ditandai "MODUL 12". -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Michael Gelar Swasana Jati | Personal Portfolio</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <!-- MODUL 12 (B.3): proteksi halaman; belum login -> login.html -->
+    <script src="auth.js"></script>
+    <script>wajibLogin();</script>
 </head>
 
 <body id="top">
@@ -21,6 +25,17 @@
         <li><a href="#kontak">Kontak</a></li>
         <li><button id="btn-tema">Mode Gelap</button></li>
     </ul>
+
+    <!-- MODUL 12 (B.4-B.5): profil, sisa sesi, tombol Keluar (di luar <ul> agar tampil di layar kecil) -->
+    <div id="area-sesi">
+        <img id="foto-profil" class="hidden" alt="Foto profil" width="32" height="32">
+        <div class="info-profil">
+            <p id="sapaan"></p>
+            <small id="email-profil"></small>
+        </div>
+        <info-sesi id="info-sesi"></info-sesi>
+        <button id="btn-logout" type="button">Keluar</button>
+    </div>
 </nav>
 
 <header>
@@ -304,6 +319,47 @@
 
 <script src="script.js"></script>
 <script src="komponenModul11.js"></script>
+<script src="komponenModul12.js"></script>
+
+<!-- MODUL 12 (B.4-B.5, Mandiri): profil, logout, hitung mundur sesi -->
+<script>
+terapkanTampilanAkses();
+
+// B.5 - tombol Keluar
+document.querySelector("#btn-logout").addEventListener("click", logout);
+
+// B.4 + Mandiri 2 - profil dari /auth/me (header Authorization: Bearer lewat fetchAman)
+async function muatProfil() {
+  const res = await fetchAman(`${API}/auth/me`);
+  if (!res.ok) throw new Error("Status: " + res.status);
+  const user = await res.json();
+  document.querySelector("#sapaan").textContent = `Halo, ${user.firstName}!`;
+  document.querySelector("#email-profil").textContent = user.email;
+  if (user.image) {
+    const foto = document.querySelector("#foto-profil");
+    foto.src = user.image;
+    foto.classList.remove("hidden");
+  }
+}
+
+// Mandiri 4 - hitung mundur dari klaim "exp" (hanya tampilan)
+function aturHitungMundur() {
+  const infoSesi = document.querySelector("#info-sesi");
+  const data = bacaToken(ambilToken() || "");
+  if (data && data.exp) infoSesi.setAttribute("exp", data.exp);
+  else infoSesi.classList.add("hidden");
+  
+  infoSesi.addEventListener("sesi-habis", () => {
+    hapusToken();
+    location.replace("login.html?sesi=habis");
+  });
+}
+
+if (sudahLogin()) {
+  aturHitungMundur();
+  muatProfil().catch(console.error);
+}
+</script>
 
 </body>
 </html>

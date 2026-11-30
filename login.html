@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <!-- MODUL 12 (B.1-B.2): halaman login -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk | Michael Gelar Swasana Jati</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="halaman-login">
+
+<!-- Modul 12 B.1 - B.2: halaman login -->
+<main>
+    <div class="kotak-login">
+        <h1>Masuk</h1>
+        <p class="sub-login">Silakan masuk untuk membuka web profile.</p>
+
+        <form id="form-login" novalidate>
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" placeholder="Username" autocomplete="username" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" placeholder="Password" autocomplete="current-password" required>
+
+            <!-- Praktikum Mandiri 1 -->
+            <label class="ingat">
+                <input type="checkbox" id="ingat" name="ingat"> Ingat saya di perangkat ini
+            </label>
+
+            <button type="submit">Masuk</button>
+        </form>
+        <p id="pesan" role="alert" aria-live="polite"></p>
+        <p class="petunjuk">Akun uji (API latihan): <code>emilys</code> / <code>emilyspass</code></p>
+    </div>
+</main>
+
+<script src="auth.js"></script>
+<script>
+"use strict";
+
+// Sudah login? Langsung ke halaman utama.
+if (sudahLogin()) location.replace("index.html");
+
+// Terapkan tema yang tersimpan (sama dengan index.html)
+if (localStorage.getItem("tema") === "dark") document.body.classList.add("dark-mode");
+
+const form = document.querySelector("#form-login");
+const pesan = document.querySelector("#pesan");
+
+// Dialihkan dari halaman lain karena token ditolak / habis
+if (new URLSearchParams(location.search).get("sesi") === "habis") {
+  pesan.textContent = "Sesi berakhir, silakan masuk lagi.";
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const username = form.username.value.trim();
+  const password = form.password.value;
+
+  if (username === "" || password === "") {
+    pesan.textContent = "Username dan password wajib diisi.";
+    return;
+  }
+
+  const tombol = form.querySelector("button[type='submit']");
+  tombol.disabled = true;                 // cegah kirim ganda
+  pesan.textContent = "Memproses...";
+  try {
+    await login(username, password, form.ingat.checked);
+    location.href = "index.html";
+  } catch (error) {
+    // Kegagalan jaringan (TypeError) dibedakan dari kredensial salah
+    pesan.textContent = error instanceof TypeError
+      ? "Tidak dapat terhubung ke server. Periksa koneksi Anda."
+      : error.message;
+    tombol.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
